@@ -1,0 +1,70 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MyLibrary</title>
+    <link rel="stylesheet" href="{% static 'library/css/style.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>MyLibrary</h2>
+        <div>
+            <a href="/">Home</a>
+            <a href="/books/">Books</a>
+            <a href="/register/">Register</a>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            <h1>Welcome Back</h1>
+            <p>Login to your library account.</p>
+
+            {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <label>Email Address</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                autocomplete="username"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+            <p>Don't have an account?
+                <a href="/register/">Register here</a>
+            </p>
+        </form>
+    </div>
+
+    <footer>
+        <p>© 2026 MyLibrary. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

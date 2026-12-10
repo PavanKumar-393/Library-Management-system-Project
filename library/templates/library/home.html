@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Library Management System</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'library/css/style.css' %}">
+</head>
+
+<body>
+
+    <header>
+
+        <nav class="navbar">
+            <h2>MyLibrary</h2>
+
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/books/">Books</a></li>
+
+                {% if user.is_authenticated %}
+
+                    <li><a href="{% url 'my_borrowed_books' %}">My Borrowed Books</a></li>
+
+                    <li><a href="{% url 'my_borrowing_history' %}">My Borrowing History</a></li>
+
+                    <li>Welcome, {{ user.username }}!</li>
+
+                    <li>
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Logout</button>
+                        </form>
+                    </li>
+
+                {% else %}
+
+                    <li><a href="/login/">Login</a></li>
+                    <li><a href="/register/">Register</a></li>
+
+                {% endif %}
+            </ul>
+        </nav>
+
+    </header>
+
+    <!-- Django Messages -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="hero">
+        <h1>Welcome to Our Library</h1>
+
+        <p>
+            Discover, explore and manage your favourite books
+            in one place.
+        </p>
+
+        <a href="/books/" class="explore-btn">Explore Books</a>
+    </main>
+
+    <footer>
+        <p>© 2026 MyLibrary. All Rights Reserved.</p>
+    </footer>
+
+    <script src="{% static 'library/js/script.js' %}"></script>
+
+</body>
+</html>

@@ -1,0 +1,255 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard | MyLibrary</title>
+    <link rel="stylesheet" href="{% static 'library/css/style.css' %}">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>MyLibrary</h2>
+        <p class="sidebar-label">ADMIN PANEL</p>
+
+        <a href="{% url 'dashboard' %}" class="active">Dashboard</a>
+        <a href="{% url 'book_list' %}">Manage Books</a>
+        <a href="{% url 'add_book' %}">Add New Book</a>
+        <a href="{% url 'my_borrowed_books' %}">Borrowed Books</a>
+        <a href="{% url 'my_borrowing_history' %}">Borrowing History</a>
+        <a href="{% url 'home' %}">Home</a>
+
+        <div class="sidebar-bottom">
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p>Welcome to your library administration panel.</p>
+            </div>
+
+            <div class="admin-profile">
+                <span>Administrator</span>
+            </div>
+        </header>
+
+        <!-- Statistics -->
+        <section class="dashboard-grid">
+
+            <div class="dashboard-card blue">
+                <div class="card-icon">📚</div>
+                <h3>Total Books</h3>
+                <p>{{ total_books }}</p>
+                <span>Books registered in library</span>
+            </div>
+
+            <div class="dashboard-card green">
+                <div class="card-icon">📖</div>
+                <h3>Available Stock</h3>
+                <p>{{ available_stock }}</p>
+                <span>Copies available to borrow</span>
+            </div>
+
+            <div class="dashboard-card purple">
+                <div class="card-icon">👥</div>
+                <h3>Registered Users</h3>
+                <p>{{ total_users }}</p>
+                <span>Total registered accounts</span>
+            </div>
+
+            <div class="dashboard-card orange">
+                <div class="card-icon">📕</div>
+                <h3>Currently Borrowed</h3>
+                <p>{{ currently_borrowed }}</p>
+                <span>Books not yet returned</span>
+            </div>
+
+            <div class="dashboard-card red">
+                <div class="card-icon">✔</div>
+                <h3>Total Returned</h3>
+                <p>{{ total_returned }}</p>
+                <span>Completed return records</span>
+            </div>
+
+        </section>
+
+        <section class="recent-activity">
+
+    <h2>Recent Borrowing Activity</h2>
+    <p class="activity-description">Latest books borrowed by library members</p>
+
+    <table class="activity-table">
+        <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>Borrowed By</th>
+                <th>Borrowed Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for record in recent_borrowings %}
+            <tr>
+                <td>{{ record.book.title }}</td>
+                <td>{{ record.user.username }}</td>
+                <td>{{ record.borrowed_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No borrowing activity available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</section>
+
+
+<section class="recent-activity low-stock-section">
+  
+
+    <h2>⚠️ Low Stock Alerts</h2>
+    <p class="activity-description">
+        Books with 5 or fewer copies available
+    </p>
+
+    <table class="activity-table">
+        <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>Author</th>
+                <th>Available Stock</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for book in low_stock_books %}
+            <tr>
+                <td>{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td>
+                    <span class="stock-warning">
+                        {{ book.stock }} copies
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">All books have sufficient stock!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</section>
+
+
+<section class="recent-activity category-chart-section">
+
+    <h2>📊 Category-wise Book Statistics</h2>
+    <p class="activity-description">
+        Distribution of books across different categories
+    </p>
+
+    <div class="category-chart">
+
+        {% for item in category_stats %}
+        <div class="category-row">
+
+            <div class="category-info">
+                <span>{{ item.category }}</span>
+                <strong>{{ item.total }}</strong>
+            </div>
+
+            <div class="category-bar">
+                <div class="category-fill"
+                     style="width: {% widthratio item.total total_books 100 %}%;">
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+
+
+        <footer class="dashboard-footer">
+            MyLibrary Administration System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+
+
+
+<hr>
+
+<div class="users-section">
+    <div class="section-heading">
+        <div>
+            <h2>👥 Registered Users</h2>
+            <p>Manage and view all library members</p>
+        </div>
+        <span class="user-count">
+            {{ registered_users|length }} Members
+        </span>
+    </div>
+
+    <div class="users-table-wrapper">
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Date Joined</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for member in registered_users %}
+                <tr>
+                    <td class="username">{{ member.username }}</td>
+                    <td>
+                        {{ member.first_name|default:"—" }}
+                        {{ member.last_name }}
+                    </td>
+                    <td>{{ member.email }}</td>
+                    <td>{{ member.date_joined|date:"d M Y" }}</td>
+                    <td>
+                        {% if member.is_active %}
+                            <span class="status-active">Active</span>
+                        {% else %}
+                            <span class="status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-users">
+                        No registered users found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,163 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Books | MyLibrary</title>
+    <link rel="stylesheet" href="{% static 'library/css/style.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>MyLibrary</h2>
+        <div>
+            <a href="/">Home</a>
+            <a href="/books/">Books</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_borrowed_books' %}">My Borrowed Books</a>
+                <a href="{% url 'my_borrowing_history' %}">My Borrowing History</a>
+                <span>Welcome, {{ user.first_name }}!</span>
+
+                <form method="POST" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+            {% else %}
+                <a href="/login/">Login</a>
+                <a href="/register/">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="books-container">
+        <h1>Available Books</h1>
+
+        <form method="GET" action="{% url 'book_list' %}" class="search-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search by book title or author..."
+                value="{{ query }}"
+            >
+
+            <select name="category">
+                <option value="">All Categories</option>
+
+                {% for value, label in categories %}
+                    <option value="{{ value }}"
+                        {% if selected_category == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Search / Filter</button>
+
+            {% if query or selected_category %}
+                <a href="{% url 'book_list' %}">Clear</a>
+            {% endif %}
+
+        </form>
+
+        {% if books %}
+            <div class="books-list">
+
+                {% for book in books %}
+                    <div class="book-card">
+
+                        <!-- Book Cover Image -->
+                        {% if book.cover_image %}
+                            <div class="book-cover">
+                                <img src="{{ book.cover_image.url }}"
+                                     alt="{{ book.title }} cover">
+                            </div>
+                        {% else %}
+                            <div class="book-cover no-cover">
+                                <span>No Cover Image</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="book-card-header">
+                            <h2>{{ book.title }}</h2>
+
+                            {% if book.stock > 0 %}
+                                <span class="book-available">Available</span>
+                            {% else %}
+                                <span class="book-unavailable">Out of Stock</span>
+                            {% endif %}
+                        </div>
+
+                        <p><strong>Author:</strong> {{ book.author }}</p>
+                        <p><strong>Category:</strong> {{ book.category }}</p>
+                        <p><strong>Available Copies:</strong> {{ book.stock }}</p>
+
+                        <div class="book-actions">
+
+                            {% if user.is_staff %}
+                                <a href="{% url 'edit_book' book.id %}" class="edit-btn">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'delete_book' book.id %}"
+                                      onsubmit="return confirm('Are you sure you want to delete this book?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="delete-btn">Delete</button>
+                                </form>
+                            {% endif %}
+
+                            {% if book.stock > 0 %}
+                                {% if user.is_authenticated %}
+                                    <form method="POST" action="{% url 'borrow_book' book.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="borrow-btn">Borrow Book</button>
+                                    </form>
+                                {% else %}
+                                    <a href="{% url 'login' %}" class="borrow-btn">
+                                        Login to Borrow
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+
+                        </div>
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <p>No books are available currently.</p>
+        {% endif %}
+
+        {% if page_obj.has_other_pages %}
+            <div class="pagination">
+
+                {% if page_obj.has_previous %}
+                    <a href="?q={{ query }}&category={{ selected_category }}&page={{ page_obj.previous_page_number }}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span>
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?q={{ query }}&category={{ selected_category }}&page={{ page_obj.next_page_number }}">
+                        Next
+                    </a>
+                {% endif %}
+
+            </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>© 2026 MyLibrary. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

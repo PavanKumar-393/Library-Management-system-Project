@@ -1,0 +1,110 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Borrowing History | MyLibrary</title>
+    <link rel="stylesheet" href="{% static 'library/css/style.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>MyLibrary</h2>
+
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/books/">Books</a></li>
+            <li><a href="{% url 'my_borrowed_books' %}">My Borrowed Books</a></li>
+            <li><a href="{% url 'my_borrowing_history' %}">My Borrowing History</a></li>
+            <li>Welcome, {{ user.first_name }}!</li>
+            <li>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="books-container">
+
+        <h1>My Borrowing History</h1>
+
+        {% if borrowing_history %}
+
+            <div class="books-list">
+
+                {% for record in borrowing_history %}
+
+                    <div class="book-card">
+
+                        <h2>{{ record.book.title }}</h2>
+
+                        <p>Author: {{ record.book.author }}</p>
+
+                        <p>
+                            Borrowed on:
+                            {{ record.borrowed_at|date:"d M Y" }}
+                        </p>
+
+                        <p>
+                            Due date:
+                            {% if record.due_date %}
+                                {{ record.due_date|date:"d M Y" }}
+                            {% else %}
+                                Not assigned
+                            {% endif %}
+                        </p>
+
+                        {% if record.returned_at %}
+
+                            <p>
+                                Returned on:
+                                {{ record.returned_at|date:"d M Y" }}
+                            </p>
+
+                            <p style="color: green; font-weight: bold;">
+                                Status: Returned
+                            </p>
+
+                        {% else %}
+
+                            {% if record.due_date and record.due_date < now %}
+                                <p style="color: red; font-weight: bold;">
+                                    Status: Overdue
+                                </p>
+                            {% else %}
+                                <p style="color: green; font-weight: bold;">
+                                    Status: Currently Borrowed
+                                </p>
+                            {% endif %}
+
+                        {% endif %}
+
+                        <p style="font-weight: bold; color: {% if record.fine > 0 %}red{% else %}green{% endif %};">
+                            Fine: ₹{{ record.fine }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p>You have no borrowing history.</p>
+
+        {% endif %}
+
+    </main>
+
+    <footer>
+        <p>© 2026 MyLibrary. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

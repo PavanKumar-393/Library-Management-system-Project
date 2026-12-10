@@ -1,0 +1,75 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Book | MyLibrary</title>
+    <link rel="stylesheet" href="{% static 'library/css/style.css' %}">
+</head>
+<body>
+
+    <div class="edit-book-container">
+        <div class="edit-book-card">
+
+            <h2>Edit Book</h2>
+            <p>Update the book details below.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <label>Book Title</label>
+                <input type="text"
+                       name="title"
+                       value="{{ book.title }}"
+                       required>
+
+                <label>Author</label>
+                <input type="text"
+                       name="author"
+                       value="{{ book.author }}"
+                       required>
+
+                <label>Available Stock</label>
+                <input type="number"
+                       name="stock"
+                       value="{{ book.stock }}"
+                       min="0"
+                       required>
+
+                <label>Current Book Cover</label>
+
+                {% if book.cover_image %}
+                    <div class="current-cover">
+                        <img src="{{ book.cover_image.url }}"
+                             alt="{{ book.title }} cover">
+                    </div>
+                {% else %}
+                    <p>No cover image uploaded yet.</p>
+                {% endif %}
+
+                <label>Upload New Cover Image</label>
+                <input type="file"
+                       name="cover_image"
+                       accept="image/*">
+
+                <button type="submit">Update Book</button>
+            </form>
+
+            <a href="{% url 'book_list' %}" class="back-link">
+                ← Back to Books
+            </a>
+
+        </div>
+    </div>
+
+</body>
+</html>
